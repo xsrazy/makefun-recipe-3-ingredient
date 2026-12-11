@@ -59,6 +59,10 @@ def write_entry(path=OUTPUT_PATH):
     as-is with no trailing newline, and sets the file mode to 0644.
     Returns the path written.
     """
+    # Guard the sealed scorer's gate before writing: one line, 1-160
+    # characters, not whitespace-only, no trailing newline.
+    assert 1 <= len(ENTRY) <= 160, "entry must be 1-160 characters"
+    assert "\n" not in ENTRY and ENTRY.strip(), "entry must be one line"
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
