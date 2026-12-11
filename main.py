@@ -52,6 +52,24 @@ ENTRY = (
 OUTPUT_PATH = "/output/entry.txt"
 
 
+def validate_entry(entry=ENTRY):
+    """Validate the entry line against the scorer's gate.
+
+    The line must be a single line of 1-160 characters, not
+    whitespace-only, with no trailing newline. Raises ValueError
+    with a clear message instead of a bare assert.
+    """
+    if not isinstance(entry, str) or not entry.strip():
+        raise ValueError("entry must be a non-empty, non-whitespace string")
+    if not 1 <= len(entry) <= 160:
+        raise ValueError(
+            f"entry must be 1-160 characters, got {len(entry)}"
+        )
+    if "\n" in entry:
+        raise ValueError("entry must be a single line (no newline allowed)")
+    return entry
+
+
 def write_entry(path=OUTPUT_PATH):
     """Write the winning recipe line to ``path``.
 
@@ -61,8 +79,7 @@ def write_entry(path=OUTPUT_PATH):
     """
     # Guard the sealed scorer's gate before writing: one line, 1-160
     # characters, not whitespace-only, no trailing newline.
-    assert 1 <= len(ENTRY) <= 160, "entry must be 1-160 characters"
-    assert "\n" not in ENTRY and ENTRY.strip(), "entry must be one line"
+    validate_entry()
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
